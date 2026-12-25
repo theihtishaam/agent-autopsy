@@ -1,0 +1,230 @@
+{
+  "build": "R-1201",
+  "region": "DXB",
+  "suite": "retry",
+  "attempt": "run-2",
+  "tests": [
+    {
+      "id": "case002/check1",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check2",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check3",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check4",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check5",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check6",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check7",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check8",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check9",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check10",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check11",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check12",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check13",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check14",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check15",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check16",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check17",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check18",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check19",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check20",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check21",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check22",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check23",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check24",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check25",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check26",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check27",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check28",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check29",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check30",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check31",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check32",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check33",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check34",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check35",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check36",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check37",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check38",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check39",
+      "status": "fail"
+    },
+    {
+      "id": "case002/check40",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check41",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check42",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check43",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check44",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check45",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check46",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check47",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check48",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check49",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check50",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check51",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check52",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check53",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check54",
+      "status": "pass"
+    },
+    {
+      "id": "case002/check55",
+      "status": "pass"
+    }
+  ],
+  "finished": true,
+  "exitCode": 1
+}

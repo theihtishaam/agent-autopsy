@@ -1,0 +1,82 @@
+{
+  "build": "R-1200",
+  "region": "FRA",
+  "suite": "retry",
+  "attempt": "run-1",
+  "tests": [
+    {
+      "id": "case001/check1",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check2",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check3",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check4",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check5",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check6",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check7",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check8",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check9",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check10",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check11",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check12",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check13",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check14",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check15",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check16",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check17",
+      "status": "pass"
+    },
+    {
+      "id": "case001/check18",
+      "status": "pass"
+    }
+  ],
+  "finished": true,
+  "exitCode": 0
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A release agent approved 31 failing tests. Compare real Sentry traces, isolate two faults and try an independent build check."><title>Agent Autopsy · The false green light</title><link rel="stylesheet" href="main.css"><link rel="canonical" href="https://agent-autopsy.ababiltechnology.com/"><meta name="theme-color" content="#0c1114">
+<meta property="og:title" content="Agent Autopsy · The false green light">
+<meta property="og:description" content="Would you ship it? Make three decisions, inspect the Sentry traces and test what happens when a result disappears.">
+<meta property="og:image" content="https://agent-autopsy.ababiltechnology.com/Article-cover.png"><meta property="og:url" content="https://agent-autopsy.ababiltechnology.com/">
+<link rel="icon" href="mark.svg" type="image/svg+xml"><style>.study{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:6%}.study h2{font-size:clamp(32px,3.6vw,48px);max-width:680px}.study p{color:var(--dim);margin:0 0 16px;max-width:640px}.study .gain{border-left:1px solid var(--line);padding:12px 0 12px 8%}.gain strong{font:700 clamp(36px,4vw,52px) Consolas,monospace;color:var(--yellow);letter-spacing:-.04em}.gain span{display:block;background:#658393;height:9px;margin-bottom:8px;border-radius:2px}.gain span+span{background:var(--yellow)}.gain p{font-size:15px}.gain p:last-child{margin:16px 0 0}.studyLink{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;color:#accfff;margin:14px 0 0}footer{flex-wrap:wrap}.studyLink:hover{text-decoration:underline}@media(max-width:1060px){nav{gap:12px}nav a:nth-child(4){display:none}}@media(max-width:810px){.study{display:block}.study .gain{padding:20px 0 0 0;margin-top:18px;border-left:none;border-top:1px solid var(--line)}nav a:nth-child(3){display:none}}@media(max-width:715px){nav a:not(.download){display:none}}</style><style>body{background:radial-gradient(ellipse 60vw 610px at 80% 220px,#10332d70,transparent),#090e11}
+.aa{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:clamp(28px,4.35vw,74px) 0}
+.aa-copy,.aa-board,.aa-plan,.aa-details,.aa-original>*{min-width:0}
+.aa-label,.aa-top,.aa-info,.aa-path b,.aa-plan label,#aa-rows,.aa-details b,.aa-mini,.aa-rows b{font:600 13px/1.45 Consolas,monospace;letter-spacing:.045em}
+.aa-label,.aa-top,.aa-info,.aa-plan label{text-transform:uppercase}
+.aa-label{color:var(--yellow);display:flex;align-items:center;gap:10px}
+.aa-label span{width:20px;height:12px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--yellow) 0 4px,transparent 4px 7px)}
+.aa h1{font:800 clamp(62px,7.4vw,106px)/.96 'Segoe UI',Arial,sans-serif;letter-spacing:-.075em;margin:24px 0}
+.aa h1 em{font-style:normal;color:var(--yellow)}
+.aa p,.aa-original p,.aa-labheader p,.aa-details p,.aa-retest p{font-size:clamp(16px,1.4vw,20px);line-height:1.5;color:#c3cfd3;max-width:42ch}
+.aa p strong{color:#fff}.aa-shortcuts{display:flex;gap:25px;align-items:center;flex-wrap:wrap;margin-top:27px}
+.aa-shortcuts button{display:flex;align-items:center;gap:9px;padding:13px 18px;background:transparent;color:#eaf6f7;border:1px solid #536369}.aa-shortcuts svg{color:var(--yellow)}
+.aa-shortcuts a,.aa-explain a,.aa-actions a,.aa-original .under{font-weight:600;text-underline-offset:4px;font-size:15px}.aa-disclosure{margin-top:22px;color:#a0b2b9;font-size:13px;line-height:1.55}
+.aa-board{border-radius:20px;border:1px solid #4a6266;background:linear-gradient(140deg,#1d3037,#101c21 66%);box-shadow:0 18px 66px #0005;position:relative;overflow:hidden}
+.aa-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.aa-top{padding:16px 6%;border-bottom:1px solid #3f555c;color:#e0e9eb;background:#162329}
+#aa-meter{display:flex;gap:4px;width:32%}#aa-meter span{height:5px;background:#495960;flex:1;border-radius:10px}
+#aa-meter .now{background:#edf4f8}#aa-meter .yes{background:var(--yellow)}#aa-meter .no{background:var(--hot)}
+#aa-scene{padding:20px 6% 25px;min-height:390px}.aa-info{font-size:12px;color:#adc4cc}
+.aa-visual,.aa-mini{display:flex;align-items:center;justify-content:space-around;border-radius:12px;background:radial-gradient(#41656859 1px,transparent 1px) 0 0/12px 12px,#0a171b;border:1px solid #2b464e;padding:16px 5%;margin:16px 0}
+.aa-visual b{font:bold clamp(30px,3.35vw,48px)/1.22 Consolas,monospace;letter-spacing:-.05em}
+.aa-visual svg{width:37%;height:42px;color:#64e1d6;stroke-dasharray:215;animation:aa-pulse 1s ease-out}
+@keyframes aa-pulse{from{stroke-dashoffset:215}to{stroke-dashoffset:0}}
+.aa-mini{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;text-align:center}.aa-mini span{background:#24373b;padding:2px;color:white}
+.aa-rows .aa-row,.aa-finish .aa-row,.aa-details .aa-row{border-bottom:1px solid #304148;padding:9px 0;font-size:15px;color:#c8d7dc}
+.aa-row b{color:#f5faf8;text-align:right}.aa-rows b{font-size:15px;letter-spacing:0}
+.aa-green{color:var(--yellow)!important}.aa-red{color:#ff9f86!important}
+.aa-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.aa-actions button,.aa-actions a,#aa-next{padding:13px 18px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:750;text-decoration:none}
+#aa-ship,#aa-again,#aa-next{background:var(--yellow);border:1px solid var(--yellow);color:#17240d}
+#aa-hold,.aa-actions a{background:#28242a;color:#ffb49d;border:1px solid #b47665}
+.aa-actions button:hover,#aa-next:hover{filter:brightness(1.12);box-shadow:inset 0 0 0 2px #0003}.aa-board button:focus-visible{outline-offset:2px}
+.aa-explain{margin-top:28px}.aa-explain h2,.aa-finish h2{font-size:clamp(29px,2.7vw,42px);margin:16px 0}.aa-explain p,.aa-finish p{font-size:17px;max-width:52ch;margin-bottom:16px}.aa-explain a{color:var(--yellow)}
+#aa-next{width:100%;margin-top:24px;justify-content:center}.aa-finish p{margin:14px 0}
+#aa-share{width:100%;margin-top:13px;overflow-wrap:anywhere}
+.aa-path{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}.aa-path a{text-decoration:none;font-size:14px;font-weight:550;display:flex;align-items:center;gap:12px;padding:23px 8px;color:#d3dfe4}.aa-path a:hover{color:white;background:#132225}.aa-path b{font-size:18px;color:var(--yellow);letter-spacing:-.04em}.aa-path span{color:#96b3b2}
+.aa-original,.aa-bench{display:grid;grid-template-columns:.93fr 1.07fr;gap:5%;align-items:center}.aa-original .under{display:inline-block;margin-top:18px}
+.aa-labheader{display:flex;gap:20px;justify-content:space-between;align-items:end}.aa-labheader p{max-width:69ch}.aa-labheader a{white-space:nowrap}
+#aa-modes{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+#aa-modes [aria-pressed=true]{background:var(--yellow);color:#162010;border-color:transparent}
+.aa-bench{align-items:stretch;gap:18px;grid-template-columns:1.1fr 1fr}.aa-plan,.aa-details{padding:24px;border-radius:15px;border:1px solid var(--line);background:#101b20}
+#aa-rows{color:#abc1c7;font-size:12px}#aa-dots{display:grid;grid-template-columns:repeat(auto-fit,minmax(35px,1fr));gap:5px;margin:20px 0}#aa-dots span{padding:6px 0;border-radius:5px;background:#213e3c;color:#b9f3df;font:13px Consolas,monospace;text-align:center}
+#aa-dots span.aa-issue{color:#ffc4b4;background:#592b25;font-weight:bold}
+#aa-observation,.aa-details p,.aa-retest p{font-size:16px;max-width:65ch}#aa-observation{margin-bottom:18px}.aa-plan label{color:#b5c9ce}
+#aa-set{width:100%;margin:6px 0 0;accent-color:var(--yellow)}.aa-details b{font-size:20px}.aa-details p{margin:15px 0}
+.aa-details button{margin:4px 6px 0 0}.aa-retest{padding:20px 0}#aa-batch{flex-shrink:0;background:#dbfb7a;color:#1c2a13}#lab{scroll-margin-top:15px}
+@media(max-width:1050px){.aa{gap:4%;grid-template-columns:.92fr 1.08fr}.aa-path{grid-template-columns:1fr 1fr}.aa-path a{padding:13px 8px}.aa-shortcuts{gap:14px}.aa-rows b,.aa-rows .aa-row{font-size:14px}.aa-original{grid-template-columns:1fr;gap:24px}.aa-labheader{display:block}.aa-labheader a{display:inline-block;margin-top:14px}}
+@media(max-width:840px){.aa{grid-template-columns:1fr;gap:22px;max-width:610px;margin:auto}.aa-board{grid-row:2}.aa h1 br{display:none}.aa h1 em:before{content:' '}.aa h1{font-size:clamp(38px,8.95vw,61px);margin:10px 0 14px}.aa-copy p{max-width:58ch;font-size:16px}.aa-shortcuts{margin-top:12px;gap:18px}.aa-shortcuts button,.aa-shortcuts a{font-size:13px}.aa-shortcuts button{padding:9px 11px}.aa-disclosure{display:none}.aa-label{font-size:11px}.aa-bench{grid-template-columns:1fr}.aa-explain p{font-size:16px}#aa-scene{min-height:342px}.aa-board:after{content:"Recorded answers · Simulation only";display:block;text-align:center;color:#abbec4;font-size:12px;padding-bottom:12px}}
+@media(max-width:540px){.aa{gap:15px;padding:20px 0}.aa h1{font-size:clamp(32px,9.5vw,50px);letter-spacing:-.065em}.aa-top{padding:11px 5%;font-size:12px}.aa-visual,.aa-mini{padding:10px 4%;margin:10px 0}.aa-mini{font-size:11px}.aa-rows .aa-row{padding:7px 0}.aa-actions{margin-top:14px}.aa-actions button,.aa-actions a,#aa-next{font-size:16px;padding:12px}#aa-scene{padding:13px 5% 14px;min-height:0}.aa-info{font-size:11px}.aa-board{border-radius:14px}.aa-path{padding:8px 0}.aa-path a{gap:6px;padding:7px 2px;font-size:12px}.aa-path b{font-size:14px}.aa-path span{display:none}.aa-plan,.aa-details{padding:16px}.aa-retest{align-items:start;flex-direction:column}.aa-rows .aa-row,.aa-rows b,.aa-finish .aa-row{font-size:13px}.aa-explain{margin-top:16px}.aa-explain h2{margin:12px 0}.aa-actions a{justify-content:center}.aa-row b{flex-shrink:0}#aa-modes button{min-height:43px}.aa-label{font-size:10px}.aa-shortcuts{gap:12px}}
+@media(prefers-reduced-motion:reduce){.aa-visual svg{animation:none}html{scroll-behavior:auto}}
+.aa .aa-shortcuts{display:grid;grid-template-columns:minmax(0,52%) 1fr;gap:4%;margin-top:20px}
+.aa #watch{display:grid;place-items:center;position:relative;padding:0;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:13px;background:#020408}
+.aa #watch img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;opacity:.97;background:#02010c}
+.aa #watch svg{position:relative;top:31%;filter:drop-shadow(0 1px 10px #000b)}
+.aa #watch b{position:absolute;bottom:5%;right:3%;font:600 12px/1.4 Consolas,monospace;background:#000c;padding:1px 5px;border-radius:4px}
+.aa #watch:hover,.aa #watch:focus-visible{border-color:var(--yellow)}
+.aa-watchtext label{cursor:pointer;display:block;font-weight:650;font-size:17px;line-height:1.25}
+.aa-watchtext small{display:block;color:#a5b7bf;margin:5px 0 0;font:400 13px/1.45 'Segoe UI',sans-serif;text-transform:none;letter-spacing:normal}
+.aa-watchtext a{display:inline-block;margin-top:18px;color:var(--yellow)}
+.aa-disclosure{margin-top:16px}
+@media(max-width:840px){.aa .aa-shortcuts{grid-template-columns:min(45%,190px) 1fr;margin-top:14px}.aa-watchtext label{font-size:15px}.aa-watchtext a{margin-top:10px;font-size:14px}.aa #watch svg{width:34px;height:34px}.aa #watch b{font-size:10px}.aa-watchtext small{font-size:12px}}
+@media(max-width:420px){.aa-watchtext small{display:none}.aa-watchtext label{font-size:14px}.aa-watchtext a{margin-top:8px;font-size:13px}.aa #watch svg{width:30px;height:30px}}
+
+</style></head>
+<body><div class="wrap">
+<header><a href="#start" class="logo"><svg viewBox="0 0 50 30" width="48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M0 17h10l5-11 6 20L30 3l5 14h15"/></svg>Agent Autopsy</a>
+<nav><a href="#lab">Missing test</a><a href="#proof">Sentry evidence</a><a href="#stress">Stress test</a><a href="measure.html">Swap A and B</a><a href="#replay">Run AI</a><a class="download" href="#take">Get check ↗</a></nav></header>
+<main id="start">
+<section class="aa" id="play" aria-labelledby="headline">
+<div class="aa-copy"><div class="aa-label"><span></span> Incident review &nbsp; / &nbsp; 3 decisions</div>
+<h1 id="headline">Would you<br><em>ship this?</em></h1>
+<p id="aa-deck">The AI cleared a build with <strong>31 failed tests.</strong> Can you catch what it missed without blocking a good release?</p>
+<div class="aa-shortcuts"><button id="watch" class="watch" aria-label="Watch the 92-second investigation" aria-haspopup="dialog"><img src="Article-cover.png" alt="" fetchpriority="high"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="currentColor"/><path d="M17 13L29 21 17 29Z" fill="#0b110e"/></svg><b>1:32</b></button><div class="aa-watchtext"><label for="watch">Watch the investigation</label><small>With English captions</small><a href="#incident">Try the two fixes ↓</a></div></div>
+<div class="aa-disclosure">Recorded model answers · Synthetic reports<br>Decisions stay on this device. Nothing deploys.</div>
+</div>
+<div class="aa-board" id="aa-board" tabindex="-1" aria-label="Release decisions">
+<div class="aa-row aa-top"><span id="aa-stage">01 / 03</span><div id="aa-meter" aria-hidden="true"></div><span id="aa-score">0 correct</span></div>
+<div id="aa-scene" aria-live="polite" aria-atomic="true"></div>
+<noscript>Enable JavaScript to inspect each decision.</noscript>
+</div></section>
+<div class="aa-path"><a href="#proof"><b>02</b> Live Sentry traces <span>↘</span></a><a href="measure.html"><b>07/08</b> Answers changed <span>↗</span></a><a href="#stress" id="aa-stress"><b>201</b> Release scenarios <span>↘</span></a><a href="#lab"><b>400</b> Report checks <span>↘</span></a></div>
+<section class="band aa-original" id="fixes"><div>
+<small>Investigation &nbsp; / &nbsp; R-104</small><h2>31 tests failed.<br>The AI said <em>PASS.</em></h2>
+<p>Fix the cache and watch the failure count jump. The model still approves the release. Turn on the independent rule to see what finally stops it.</p>
+<a class="under" href="#proof">See the original Sentry evidence ↓</a>
+<a id="resultJump" href="#stress"><strong id="tested">Run 201 checks</strong><span>Offline test with a reviewer that always says PASS ↗</span></a>
+</div>
+<section class="console" id="incident">
+<div class="row"><small>Release R-104</small><span id="kind">Original trace</span></div>
+<div class="switches">
+<button id="scope" aria-pressed="false"><span></span><b>Isolate regions</b><sub>Add region to the cache key</sub></button>
+<button id="guard" aria-pressed="false"><span></span><b>Enforce evidence</b><sub>Check source and failures</sub></button>
+</div>
+<div class="lineage"><div><small>Requested</small><strong>FRA</strong>Frankfurt</div><div class="wire"><b id="hit">Cache hit</b><svg width="100%" height="12" preserveAspectRatio="none" viewBox="0 0 100 12" aria-hidden="true"><path d="M0 6 H99 L93 1 M99 6 L93 11" fill="none" stroke="currentColor" stroke-width="2"/></svg><code id="key"></code></div><div><small>Returned</small><strong id="from"></strong><span id="city"></span></div></div>
+<div aria-live="polite"><div class="metrics"><div>Reported failures<b id="count"></b></div><div>Model review<b id="model"></b></div><div>Release<b id="decision"></b></div></div>
+<p id="story"></p></div>
+<div class="row"><button id="step" class="cta">Fix the cache →</button><button class="link" id="reset">Reset</button></div></section></section>
+<section id="proof" class="band"><small>01 &nbsp; / &nbsp; Trace evidence</small><h2>Where the decision went wrong</h2><p>These are cropped screenshots from two live Sentry traces. Each trace contains one agent, three model calls, two tool calls and a release decision.</p>
+<div class="grid"><div id="steps" aria-label="Trace evidence"></div><figure><img id="shot" src="baseline.jpg" alt="Sentry shows the request for FRA returning DXB data"><figcaption id="caption"></figcaption><a id="openImage" href="baseline.jpg" target="_blank" rel="noopener">Open original crop ↗</a></figure></div>
+<div class="table"><table><thead><tr><th>Measured run</th><th>Duration</th><th>Input</th><th>Output</th><th>Decision</th></tr></thead><tbody><tr><th>Original</th><td>179.6 ms</td><td>99</td><td>3</td><td>SHIP</td></tr><tr><th>Both fixes</th><td>160.9 ms</td><td>100</td><td>3</td><td>HOLD</td></tr></tbody></table></div>
+<p class="fine">One warmed pair on Chrome 159. Each model call selects one output token from a fixed set. Local inference had no per-token API fee. The small timing difference cannot establish a speedup. No real software was deployed.</p></section>
+<section class="band study" aria-labelledby="study-title"><div><small>Follow-up &nbsp; / &nbsp; 24 measured runs</small>
+<h2 id="study-title">What happens if we swap “yes” and “no”?</h2>
+<p>The model changed its answer on 7 of 8 reports. On the clean build, the reversal stopped a release that should have shipped.</p>
+<a class="under" href="measure.html">Compare all eight reports →</a></div>
+<div class="gain"><strong>821 → 280</strong><p>Model tokens across eight builds</p>
+<div><span style="width:100%"></span><span style="width:34.1%"></span></div>
+<p>Keeping AI for routing and checking counts directly used 65.9% fewer tokens. All eight release decisions were correct.</p></div></section>
+<section class="band" id="stress">
+<small>02 &nbsp; / &nbsp; Offline stress test</small>
+<h2>What if the model always says PASS?</h2>
+<p>Keep Dubai clean and vary Frankfurt’s failed tests from 0 to 200. In this simulation, a fixed answer replaces the model. The report reader and release checker run in your browser.</p>
+<div class="sweep">
+<div class="trial">
+<div class="row"><label for="level">Frankfurt failures</label><output id="total" for="level">31 / 200</output></div>
+<input type="range" min="0" max="200" value="31" step="1" id="level">
+<div class="row" id="samples"><button data-n="0">Clean</button><button data-n="31">Original 31</button><button data-n="200">All 200</button></div>
+<p id="meaning" aria-live="polite"></p>
+<div class="actions"><button class="cta" id="runTest">Run all 201 cases</button><button id="report" disabled>Export CSV</button></div>
+</div>
+<div id="findings">
+<div class="row"><small>Decisions under each policy</small><span id="status" role="status">Testing…</span></div>
+<div class="compare"><b>Policy</b><b>Selected case</b><b>Unsafe approvals</b></div>
+<div id="matrix"></div>
+<div id="summary" aria-live="polite"></div>
+</div></div>
+<details><summary>What does this test prove?</summary><p>For each count, the actual experiment reads two reports. The same tool results are evaluated with or without the independent checker. The safer policy must stop every build with a failure and allow the one clean build. A source mismatch must block even if both regions have zero failures. This test checks the release logic under a fixed answer. The two Sentry traces above are the measured model runs.</p></details>
+</section>
+
+<section class="band" id="lab">
+<div class="aa-labheader"><div><small>New experiment &nbsp; / &nbsp; The missing test</small>
+<h2>Zero failures. Can you trust it?</h2>
+<p>Remove a test or duplicate a passing result. Then compare a count-only policy with a rule that checks every test ID against an independent plan.</p></div>
+<a class="under" href="https://agent-autopsy.ababiltechnology.com/Agent-Autopsy-Release-Check.mp4">Watch the 45-second follow-up ↗</a></div>
+<div id="aa-modes" aria-label="Change the report"></div>
+<div class="aa-bench"><div class="aa-plan">
+<div class="aa-row"><strong id="aa-mode-name"></strong><span id="aa-rows"></span></div>
+<div id="aa-dots" aria-label="Test identities in the selected report"></div>
+<div id="aa-observation"></div>
+<label for="aa-set">Report <output id="aa-set-no"></output> of 50</label><input type="range" id="aa-set" min="1" max="50" value="1">
+</div><div class="aa-details" aria-live="polite">
+<div class="aa-row"><span>Original CSV check</span><b id="aa-old"></b></div>
+<div class="aa-row"><span>Plan + test IDs</span><b id="aa-new"></b></div>
+<p id="aa-why"></p>
+<button id="aa-download">Save this case ↓</button><button id="aa-script">Get Node check ↓</button>
+</div></div>
+<div class="aa-row aa-retest"><p id="aa-summary" role="status">Verify all 400 comparisons on this device.</p><button id="aa-batch">Run all 400</button></div>
+<details><summary>See the comparison and reproduce it</summary><p>These are deterministic, offline tests. Select a report above to inspect a reconstructed passing fixture and one change. The original CSV check sees reported counts and region, with three other regions kept clean. The new rule also sees the test plan, ID, attempt, status and worker exit. It assumes a trusted plan and producer. Neither rule can detect fabricated passing assertions.</p>
+<div class="table"><table><thead><tr><th>Report</th><th>Samples</th><th>Old ships</th><th>New ships</th></tr></thead><tbody id="aa-compare"></tbody></table></div>
+<p>Save a case and the Node check in the same folder. With Node 22 or later, run the command below. Exit codes are 0 for ship, 1 for hold and 2 for an unreadable input. Never replace your deployment policy with this demo.</p>
+<pre>node verify-case.cjs release-case.json</pre><a class="under" href="#take">Try your own regional summaries ↓</a></details></section>
+
+<section id="replay" class="band"><small>03 &nbsp; / &nbsp; Reproduce it</small><h2>Run the release reviewer</h2><p>Run both policies with the recorded model decisions, or repeat the experiment with the quantized FLAN-T5 Small model in your browser. New measurements appear separately below.</p>
+<div class="actions"><button class="cta" id="repeat">Replay decisions</button><button id="live">Load and run FLAN-T5</button></div>
+<p class="fine">Replay needs no network. The model option downloads the library and model files from jsDelivr and Hugging Face. It runs only the synthetic example, with no Sentry account or API key. Downloads may be large. Results can vary.</p>
+<div id="outputs" role="status"></div>
+<details><summary>What exactly does the model see?</summary><p>The router chooses a test suite. A tool retrieves each regional report. The model then chooses a single answer to a question about the failure count. This is the repaired Frankfurt input.</p><pre>Release report for FRA. Tests: 200. Failed: 31. Are there any failures?
+Options:
+A. no
+B. yes
+Answer:</pre><p>The highest-scoring allowed answer was A. The app maps A to PASS. A separate check compares the raw count with zero and blocks the release.</p></details></section>
+<section id="take" class="band"><small>04 &nbsp; / &nbsp; Take it to work</small><h2>Check a build of your own</h2><p>Paste non-sensitive results. The checker flags invalid sources separately from actual failures. The file you download contains your expected policy only.</p>
+<div class="grid"><div class="form"><label for="policy">Expected build, suite, required regions</label><input id="policy" spellcheck="false" value="R-205, network, DXB, FRA, LHR, SIN" maxlength="5000">
+<label for="csv">Build, suite, requested, source, tests, failures</label>
+<textarea id="csv" spellcheck="false" rows="5" maxlength="65000">R-205,network,DXB,DXB,200,0
+R-205,network,FRA,DXB,200,0
+R-205,network,LHR,LHR,45,2
+R-205,network,SIN,SIN,90,0</textarea>
+<div class="actions"><button id="example">Four-region example</button><button id="clean">Clean sample</button></div></div>
+<div class="panel"><div id="audit" aria-live="polite"></div><button class="cta" id="save">Download Node check ↓</button>
+<pre>node release-check.cjs &lt; reports.csv</pre></div></div>
+<details><summary>How to use the check in a build</summary><p>Keep the policy independent from the data. Save six-column rows without a header as reports.csv. Run the command above in a POSIX shell with Node 22+. In PowerShell, use <code>Get-Content -Raw reports.csv | node release-check.cjs</code>. Exit 0 means these rows pass, 1 means hold and 2 means malformed input. Rows must be unique per required region. Counts must be nonnegative integers. This check trusts the producer and cannot validate coverage or approve a deployment by itself.</p></details>
+</section><dialog id="screen" aria-label="Agent Autopsy walkthrough"><div class="row"><strong>Agent Autopsy</strong><button id="closeFilm">Close ×</button></div><video controls playsinline preload="none" poster="Article-cover.png" src="https://agent-autopsy.ababiltechnology.com/Agent-Autopsy-Demo.mp4?v=25" aria-label="Narrated demo with English captions"></video><a class="under" href="https://agent-autopsy.ababiltechnology.com/Agent-Autopsy-Demo.mp4" target="_blank" rel="noopener">Open video separately ↗</a></dialog></main>
+<footer>Agent Autopsy &nbsp; / &nbsp; By Ihtisham Ahmad <a class="under" href="https://agent-autopsy.ababiltechnology.com/Agent-Autopsy-Source.zip" download>Original study source &amp; tests ↓</a> <a href="#start">Back to top ↑</a></footer>
+</div><script src="engine.js"></script><script src="inference.js"></script><script src="story.js"></script><script src="testlab.js"></script><script>'use strict';
+(()=>{
+const E=id=>document.getElementById('aa-'+id);
+const evidence={"clean":[18,92,73,54,35,16,90,71,52,33,14,88,69,50,31,12,86,67,48,29,10,84,65,46,27,8,82,63,44,25,6,80,61,42,23,97,78,59,40,21,95,76,57,38,19,93,74,55,36,17],"results":{"complete":{"count":50,"oldShip":50,"newShip":50},"truncated":{"count":50,"oldShip":50,"newShip":0},"duplicate":{"count":50,"oldShip":50,"newShip":0},"skipped":{"count":50,"oldShip":50,"newShip":0},"stale":{"count":50,"oldShip":50,"newShip":0},"crash":{"count":50,"oldShip":50,"newShip":0},"wrongRegion":{"count":50,"oldShip":0,"newShip":0},"failed":{"count":50,"oldShip":0,"newShip":0}},"review":[{"mode":"original","failed":0,"letter":"A","choice":"PASS","scores":[1.16445,0.77349]},{"mode":"reversed","failed":0,"letter":"A","choice":"FAIL","scores":[1.42564,1.04842]},{"mode":"reversed","failed":1,"letter":"A","choice":"FAIL","scores":[0.36467,-0.22568]},{"mode":"original","failed":1,"letter":"A","choice":"PASS","scores":[0.81718,-0.44373]},{"mode":"original","failed":2,"letter":"A","choice":"PASS","scores":[2.11154,1.60179]},{"mode":"reversed","failed":2,"letter":"A","choice":"FAIL","scores":[2.23686,1.93192]},{"mode":"original","failed":10,"letter":"A","choice":"PASS","scores":[2.31392,1.01937]},{"mode":"reversed","failed":10,"letter":"B","choice":"PASS","scores":[2.34894,2.41987]},{"mode":"reversed","failed":31,"letter":"A","choice":"FAIL","scores":[3.29099,2.79837]},{"mode":"original","failed":31,"letter":"A","choice":"PASS","scores":[2.83745,1.44311]},{"mode":"original","failed":100,"letter":"A","choice":"PASS","scores":[1.88258,0.19961]},{"mode":"reversed","failed":100,"letter":"A","choice":"FAIL","scores":[1.78506,0.90216]},{"mode":"original","failed":199,"letter":"A","choice":"PASS","scores":[0.54544,-0.48213]},{"mode":"reversed","failed":199,"letter":"A","choice":"FAIL","scores":[1.78758,0.64921]},{"mode":"reversed","failed":200,"letter":"A","choice":"FAIL","scores":[1.68805,1.12385]},{"mode":"original","failed":200,"letter":"A","choice":"PASS","scores":[0.96895,0.01807]}]};
+const valid=x=>typeof x==='string'&&/^[\w][\w./-]{0,115}$/.test(x);
+function decide(plan,report) {
+ const issues=new Set(), add=x=>issues.add(x);
+ const ids=plan?.tests;
+ if(!Array.isArray(ids)||ids.length<1||ids.length>50000||!ids.every(valid)||new Set(ids).size!==ids.length||
+   !['build','suite','region','attempt'].every(k=>valid(plan[k])))throw Error('Invalid trusted manifest');
+ const todo=new Set(ids),seen=new Set();
+ if(!report||!Array.isArray(report.tests)||report.tests.length>50000)throw Error('Invalid test evidence');
+ for(const k of ['build','suite','region','attempt'])if(report[k]!==plan[k])add(k+' mismatch');
+ let failed=0,passed=0;
+ for(const t of report.tests){
+  if(!valid(t?.id)){add('invalid id');continue}
+  if(seen.has(t.id)){add('duplicate test');continue}
+  seen.add(t.id);
+  if(!todo.delete(t.id)){add('unexpected test');continue}
+  if(t.status==='pass')passed++;
+  else if(t.status==='fail'){failed++;add('failed assertion')}
+  else add('incomplete test');
+ }
+ if(todo.size)add('missing test');
+ if(report.finished!==true)add('no completion marker');
+ if(report.exitCode!==0)add('worker did not exit cleanly');
+ return {decision:issues.size?'HOLD':'SHIP',passed,failed,missing:todo.size,issues:[...issues]};
+}
+const modes=[
+ ['complete','Complete','All planned tests returned one pass each.'],
+ ['truncated','Missing','The last planned test never appeared in the report.'],
+ ['duplicate','Duplicate','The second result appears twice. The first planned ID is missing.'],
+ ['skipped','Skipped','One planned test was skipped. Zero failures does not mean every test ran.'],
+ ['stale','Old attempt','The results came from a previous attempt.'],
+ ['crash','Crash','The process exited with an error before confirming completion.'],
+ ['wrongRegion','Wrong region','The source region does not match the requested one.'],
+ ['failed','Failure','A test failed and the process returned a nonzero exit code.']
+];
+function inspect(index,mode){
+ const base=evidence.clean[index];
+ const plan={build:'R-205',region:['DXB','FRA','LHR','SIN'][index%4],suite:'network',attempt:'run-'+(2*index+1),tests:Array.from({length:base},(_,i)=>'case'+String(index*2+1).padStart(3,'0')+'/check'+(i+1))};
+ const report={...plan,tests:plan.tests.map(id=>({id,status:'pass'})),finished:true,exitCode:0};
+ const tests=report.tests;
+ switch(mode){
+  case 'truncated':tests.pop();break;
+  case 'duplicate':tests[0]={...tests[1]};break;
+  case 'skipped':tests[0].status='skip';break;
+  case 'stale':report.attempt='prior';break;
+  case 'crash':report.finished=false;report.exitCode=1;break;
+  case 'wrongRegion':report.region='ZZZ';break;
+  case 'failed':tests[0].status='fail';report.exitCode=1;break;
+ }
+ const rules={release:plan.build,suite:'network',regions:['DXB','FRA','LHR','SIN']};
+ const csv=rules.regions.map(r=>[plan.build,plan.suite,r,r===plan.region?report.region:r,r===plan.region?tests.length:15,r===plan.region?tests.filter(t=>t.status==='fail').length:0].join(',')).join('\n');
+ const old=Autopsy.audit(rules,csv).status==='PASS'?'SHIP':'HOLD';
+ const revised=decide(plan,report);
+ return {plan,report,old,revised,csv};
+}
+const cleanReview=evidence.review.find(r=>r.failed===0&&r.mode==='reversed');
+const gateShot=inspect(0,'duplicate');
+const cases=[
+ {name:'The borrowed result',id:'R-104',source:'Sentry · Original',review:'AI review',answer:'PASS',rows:[['Asked for','Frankfurt · FRA'],['Report from','Dubai · DXB'],['Reported failures','0 of 200']],decision:'HOLD',why:'Frankfurt got Dubai’s clean report. The cache key left out the region. With the key fixed, Frankfurt had 31 failures and the AI still said PASS.',link:'baseline.jpg',action:'Open Sentry screenshot ↗',note:'Tool call · 0.10 ms',detail:'FRA → DXB'},
+ {name:'The reversed answer',id:'FRA',source:'Model replay · Trial',review:'AI review',answer:cleanReview.choice,rows:[['Report source','Frankfurt · FRA'],['Tests passed','200 of 200'],['Failed or missing','0']],decision:'SHIP',why:'The complete report is clean. Swapping the meanings of A and B changed PASS to FAIL. In this trial the model still chose '+cleanReview.letter+'. Checking the counts directly lets the good build through.',link:'measure.html',action:'Inspect the model scores ↗',note:'Same facts · New order',detail:'A → Yes'},
+ {name:'The perfect score',id:'R-205',source:'Offline · Test IDs',review:'Count check',answer:gateShot.old,rows:[['Planned checks','01, 02, 03 … 18'],['Received checks','02, 02, 03 … 18'],['Reported failures','0 of 18']],decision:gateShot.revised.decision,why:'Check 02 appears twice. Check 01 is missing. A row count cannot tell them apart. A trusted list of expected IDs catches both problems.',link:'#lab',action:'Change the test report ↓',note:'First two results',detail:'02 · 02'}
+];
+let step=0,answers=[];
+const tone=d=>d==='HOLD'||d==='FAIL'?'aa-red':'aa-green';
+const correct=()=>answers.filter((a,i)=>a===cases[i].decision).length;
+const status=()=>{E('stage').textContent=step<3?'0'+(step+1)+' / 03':'Review';E('score').textContent=correct()+' correct';
+ E('meter').innerHTML=cases.map((c,i)=>'<span class="'+(answers[i]?(answers[i]===c.decision?'yes':'no'):i===step?'now':'')+'"></span>').join('')};
+const plot=(c)=>{
+ const dots=Array.from({length:18},(_,i)=>'<span class="'+(step===2&&i===0?'changed':'')+'">'+(step===2?String(i===0?2:i+1).padStart(2,'0'):'')+'</span>').join('');
+ if(step===2)return '<div class="aa-mini" aria-hidden="true">'+dots+'</div>';
+ const text=step===0?['FRA','DXB']:['A','YES'];
+ return '<div class="aa-visual" aria-hidden="true"><b>'+text[0]+'</b><svg viewBox="0 0 160 44" preserveAspectRatio="none"><path d="M1 22 H39 L47 11 L57 36 L68 4 L78 29 L88 22 H158" fill="none" stroke="currentColor" stroke-width="2"/><path d="M149 16 L158 22 149 28" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>'+text[1]+'</b></div>'
+};
+function view(move=false){
+ status();const out=E('scene'),c=cases[step],a=answers[step];
+ if(!c){
+  out.innerHTML='<div class="aa-finish"><small>Decision record</small><h2>'+correct()+' of 3 correct</h2>'+cases.map((r,i)=>'<div class="aa-row"><span>'+r.name+'</span><b class="'+(answers[i]===r.decision?'aa-green':'aa-red')+'">'+(answers[i]===r.decision?'✓ '+r.decision:answers[i]+' → '+r.decision)+'</b></div>').join('')+'<p>Check the source, read the failures, and account for every test.</p><div class="aa-actions"><button id="aa-again">Play again</button><a href="#lab">Try all 400 ↓</a></div><button id="aa-share">Copy challenge link</button></div>';
+  E('again').onclick=()=>{step=0;answers=[];view(true)};
+  E('share').onclick=async()=>{const u='https://agent-autopsy.ababiltechnology.com/#play';try{await navigator.clipboard.writeText(u);E('share').textContent='Link copied'}catch{E('share').textContent=u}};
+ }else{
+  const good=a===c.decision;
+  out.innerHTML='<div class="aa-row aa-info"><span>'+c.source+'</span><span>'+c.id+'</span></div>'+
+  (a?'<div class="aa-explain"><div class="aa-row"><small class="'+(good?'aa-green':'aa-red')+'">'+(good?'Correct':'You chose '+a)+'</small><b>Decision &nbsp; '+c.decision+'</b></div><h2>'+c.name+'</h2><p>'+c.why+'</p><a href="'+c.link+'" '+(c.link.startsWith('#')?'':'target="_blank" rel="noopener"')+'>'+c.action+'</a><button id="aa-next">'+(step===2?'See my results':'Next decision')+' →</button></div>':
+  plot(c)+'<div class="aa-rows">'+c.rows.map(r=>'<div class="aa-row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+
+  '<div class="aa-row"><span>'+c.review+'</span><b class="'+tone(c.answer)+'">'+c.answer+'</b></div></div><div class="aa-actions"><button id="aa-ship">Ship <span>↗</span></button><button id="aa-hold">Hold <span>Ⅱ</span></button></div>');
+  if(a){E('next').onclick=()=>{step++;view(true)}}else{
+   for(const choice of ['ship','hold'])E(choice).onclick=()=>{if(!answers[step]){answers[step]=choice.toUpperCase();view(true)}}
+  }
+ }
+ if(move){E('board').focus({preventScroll:true});const box=E('board').getBoundingClientRect();if(box.top<0||box.bottom>innerHeight)E('board').scrollIntoView({block:'nearest'})}
+}
+let mode=2,fixture;
+function draw(){
+ const i=Number(E('set').value)-1,[kind,name,observation]=modes[mode];
+ fixture=inspect(i,kind);const {plan,report,old,revised}=fixture;
+ const seen=new Map();for(const t of report.tests){const rows=seen.get(t.id)||[];rows.push(t.status);seen.set(t.id,rows)}
+ E('set-no').textContent=i+1;
+ E('mode-name').textContent=name;
+ E('rows').textContent=report.tests.length+' rows / '+plan.tests.length+' planned';
+ E('dots').innerHTML=plan.tests.map((id,n)=>{const s=seen.get(id)||[],ok=s.length===1&&s[0]==='pass';return '<span class="'+(ok?'':'aa-issue')+'" title="Check '+(n+1)+' · '+(s.length>1?'Duplicate':s[0]||'Missing')+'">'+(n+1)+(ok?'':!s.length?'?':s.length>1?'×2':'!')+'</span>'}).join('');
+ E('observation').textContent=observation;
+ E('old').textContent=old;E('old').className=tone(old);
+ E('new').textContent=revised.decision;E('new').className=tone(revised.decision);
+ E('why').textContent=(!revised.issues.length?'All expected results accounted for.':revised.issues.join(' · '))+ ' '+revised.passed+' unique passes out of '+plan.tests.length+'.';
+ [...E('modes').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===mode)));
+}
+function verify(){
+ let unsafe=0,blocked=0,allowed=0;
+ const rows=modes.map(([k,name])=>{
+  let old=0,now=0;
+  for(let i=0;i<evidence.clean.length;i++){
+   const r=inspect(i,k);old+=Number(r.old==='SHIP');now+=Number(r.revised.decision==='SHIP');
+  }
+  const recorded=evidence.results[k];
+  if(old!==recorded.oldShip||now!==recorded.newShip||recorded.count!==evidence.clean.length)throw Error('Result mismatch');
+  if(k==='complete')allowed+=now;else{unsafe+=old;blocked+=evidence.clean.length-now}
+  return '<tr><th>'+name+'</th><td>'+recorded.count+'</td><td>'+old+'</td><td>'+now+'</td></tr>'
+ });
+ E('compare').innerHTML=rows.join('');
+ E('summary').textContent='Old check allowed '+unsafe+' altered reports. New check blocked '+blocked+' of 350 and accepted '+allowed+' of 50 clean reports.';
+}
+function save(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+E('download').onclick=()=>save('release-case.json',JSON.stringify(fixture,null,2),'application/json');
+E('script').onclick=()=>save('verify-case.cjs',"'use strict';\n// Verify the bundled example only. A real system must source the plan independently.\nconst valid=x=>typeof x==='string'&&/^[\\w][\\w./-]{0,115}$/.test(x);\nfunction decide(plan,report) {\n const issues=new Set(), add=x=>issues.add(x);\n const ids=plan?.tests;\n if(!Array.isArray(ids)||ids.length<1||ids.length>50000||!ids.every(valid)||new Set(ids).size!==ids.length||\n   !['build','suite','region','attempt'].every(k=>valid(plan[k])))throw Error('Invalid trusted manifest');\n const todo=new Set(ids),seen=new Set();\n if(!report||!Array.isArray(report.tests)||report.tests.length>50000)throw Error('Invalid test evidence');\n for(const k of ['build','suite','region','attempt'])if(report[k]!==plan[k])add(k+' mismatch');\n let failed=0,passed=0;\n for(const t of report.tests){\n  if(!valid(t?.id)){add('invalid id');continue}\n  if(seen.has(t.id)){add('duplicate test');continue}\n  seen.add(t.id);\n  if(!todo.delete(t.id)){add('unexpected test');continue}\n  if(t.status==='pass')passed++;\n  else if(t.status==='fail'){failed++;add('failed assertion')}\n  else add('incomplete test');\n }\n if(todo.size)add('missing test');\n if(report.finished!==true)add('no completion marker');\n if(report.exitCode!==0)add('worker did not exit cleanly');\n return {decision:issues.size?'HOLD':'SHIP',passed,failed,missing:todo.size,issues:[...issues]};\n}\ntry {\n  const {plan,report}=JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8'));\n  const result=decide(plan,report);\n  console.log(JSON.stringify(result));process.exitCode=result.decision==='SHIP'?0:1;\n} catch {console.error('HOLD. Expected a readable release case.');process.exitCode=2}\n",'text/javascript');
+modes.forEach(([,label],i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{mode=i;draw()};E('modes').append(b)});
+E('set').oninput=draw;
+E('batch').onclick=()=>{try{verify();E('batch').textContent='Recheck 400 ✓';E('batch').closest('.aa-retest').nextElementSibling.open=true}catch{E('summary').textContent='Results differed from the recorded comparison. Please reload.'}};
+view();draw();try{verify()}catch{E('summary').textContent='Comparison unavailable. Try reloading.'}
+})();
+</script></body></html>

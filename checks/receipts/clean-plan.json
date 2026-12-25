@@ -1,0 +1,26 @@
+{
+  "build": "R-1200",
+  "region": "FRA",
+  "suite": "retry",
+  "attempt": "run-1",
+  "tests": [
+    "case001/check1",
+    "case001/check2",
+    "case001/check3",
+    "case001/check4",
+    "case001/check5",
+    "case001/check6",
+    "case001/check7",
+    "case001/check8",
+    "case001/check9",
+    "case001/check10",
+    "case001/check11",
+    "case001/check12",
+    "case001/check13",
+    "case001/check14",
+    "case001/check15",
+    "case001/check16",
+    "case001/check17",
+    "case001/check18"
+  ]
+}

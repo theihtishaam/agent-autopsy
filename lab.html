@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Autopsy | Trace workstation</title><link rel="stylesheet" href="style.css">
+<style>main.wrap{max-width:900px;padding:40px 16px}section{margin-block:16px}input,select{font:inherit;padding:10px;max-width:100%;margin:12px 0}input{width:100%}p,pre{line-height:1.6}pre{overflow-wrap:anywhere;white-space:pre-wrap}a{color:inherit}button{margin:6px 0}</style>
+<main class="wrap"><small>AGENT AUTOPSY / PRIVATE WORKSTATION</small><h1>Trace a release</h1>
+<section class="panel"><h2>1. Check the local model</h2><p>Load FLAN-T5 Small from Hugging Face and the browser SDK from Sentry. Inference stays on this device. Rehearse all four cases before sending traces.</p>
+<button class="primary" id="warm">Load and rehearse</button><pre id="log" role="status"></pre></section>
+<section class="panel"><h2>2. Record paired runs</h2>
+<label>Public project DSN from Sentry (never an API token)<input id="dsn" type="password" autocomplete="off"></label>
+<select aria-label="Experiment" id="which"><option value="region">Region collision</option><option value="repeat">Duplicate work</option><option value="missing">Missing evidence</option><option value="control">Control</option><option value="all">All four</option></select>
+<button id="send" disabled>Send to Sentry</button>
+<p>Only send to a project you control. Includes synthetic evidence and performance data. Verify ingestion in the Sentry dashboard. Reports below contain private trace IDs.</p><div id="results" role="status"></div></section>
+<section class="panel"><h2>3. Prepare a DEV comparison</h2>
+<p>Open a fresh lab page before loading private files. Select paired model JSON files from one model. This local export omits private trace IDs, model names and custom text. Review the table and verify the traces before publication.</p>
+<label>Paired model reports<input id="reports" type="file" accept=".json,application/json" multiple></label>
+<button class="primary" id="prepare" disabled>Prepare comparison</button>
+<pre id="preview" role="status"></pre>
+<a id="markdown" download="agent-autopsy-comparison.md" hidden>Download Markdown</a>
+</section></main>
+<script src="engine.js"></script><script src="tracing.js"></script><script src="inference.js"></script><script src="lab.js"></script></html>

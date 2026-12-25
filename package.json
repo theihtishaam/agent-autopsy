@@ -1,0 +1,19 @@
+{
+  "name": "agent-autopsy-lab",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --test tests.cjs stress.test.cjs study.test.cjs checks/manifest.test.cjs",
+    "trace": "node live.cjs",
+    "verify": "node verify-study.cjs",
+    "reproduce": "node checks/collect.cjs",
+    "compare": "node checks/compare.cjs"
+  },
+  "dependencies": {
+    "@sentry/node": "^10.0.0"
+  },
+  "license": "MIT"
+}
